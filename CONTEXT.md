@@ -1,7 +1,7 @@
 # Pomodoro by Projects — Context File
 
 Файл для восстановления контекста в новой сессии.
-Последнее обновление: 2026-05-30 (сессия 34)
+Последнее обновление: 2026-05-30 (сессия 35)
 
 ---
 
@@ -12,6 +12,14 @@
 **Стек:** Vanilla HTML + CSS + JS, без фреймворков и сборщиков.
 Открывается через `index.html` или через `python -m http.server 3333` → `http://localhost:3333`.
 Claude Code preview: `.claude/launch.json` уже настроен.
+
+### Публикация (GitHub + Pages, сессия 35)
+- **Репозиторий (public):** https://github.com/1centerprise-im/pomodoro-by-projects (ветка `main`).
+- **Live (GitHub Pages):** https://1centerprise-im.github.io/pomodoro-by-projects/ (источник: `main` / корень).
+- Аккаунт: `1centerprise-im` (gh CLI авторизован, scope `repo`).
+- `.claude/` и OS-мусор исключены через `.gitignore`. Добавлены `README.md` (англ.) и `.gitignore`.
+- **Деплой обновлений:** правка → `git add -A && git commit -m "..." && git push` → Pages пересобирается
+  автоматически (~1 мин). Поднимать `?v=` при изменении JS/CSS (как и раньше) — иначе кэш браузера.
 
 ### Файловая структура
 
