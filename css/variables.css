@@ -1,0 +1,24 @@
+:root {
+  --bg-primary: #1a1a2e;
+  --bg-secondary: #16213e;
+  --bg-surface: #0f3460;
+  --bg-card: #1e2a45;
+  /* Контраст зон (сессия 16): сайдбар заметно темнее правой зоны таймера */
+  --bg-sidebar: #0f1626;   /* левая панель — тёмная */
+  --bg-main: #1c2541;      /* правая зона (таймер) — светлее */
+  --accent-mint: #00C896;
+  --accent-mint-hover: #00a87e;
+  --accent-coral: #FF6B6B;
+  --accent-coral-hover: #e05555;
+  --text-primary: #e0e0e0;
+  --text-muted: #7a8499;
+  --text-dim: #4a5568;
+  --border: #2a3a5c;
+  /* Две гарнитуры: Inter для текста, monospace для чисел (сессия 16) */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: 'Courier New', Courier, monospace;
+  --sidebar-width: 300px;
+  --timer-size: 300px;
+  --radius: 12px;
+  --radius-sm: 8px;
+}

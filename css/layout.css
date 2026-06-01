@@ -1,0 +1,110 @@
+#app {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Sidebar ── */
+#sidebar {
+  width: var(--sidebar-width);
+  min-width: 180px;
+  max-width: 520px;
+  background: var(--bg-sidebar);          /* тёмная зона (сессия 16) */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* ── Resizer ── */
+#sidebar-resizer {
+  width: 4px;
+  background: var(--border);
+  cursor: col-resize;
+  flex-shrink: 0;
+  transition: background 0.2s;
+  position: relative;
+  z-index: 10;
+}
+#sidebar-resizer::after {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+}
+#sidebar-resizer:hover,
+#sidebar-resizer.dragging {
+  background: var(--accent-mint);
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sidebar-logo {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.sidebar-title {
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--text-primary);
+  flex: 1;
+  letter-spacing: 0.02em;
+}
+
+.sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── Main ── */
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-main);             /* светлее сайдбара (сессия 16) */
+}
+
+/* .main-header удалён (сессия 22): шестерёнка ⚙ переехала в sticky-полосу .timer-topbar */
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  padding: 14px 24px 24px;   /* верх 14px — полоса с ⚙ поднята к самому верху (сессия 22) */
+}
+
+/* ── Panels ── */
+/* Прижимаем панель к ВЕРХУ правой зоны (сессия 20): верхний блок (индикатор отдыха +
+   переключатель режимов ACTION/Short/Long) поднимается к верхнему краю, убирая пустоту
+   сверху; свободное место уходит вниз. margin-bottom:auto поглощает свободное место,
+   margin-top:0 прижимает к верху (под padding контейнера 24px).
+   При переполнении (низкие окна) auto-margin схлопывается в 0 → верх НЕ обрезается,
+   контент доступен прокрутке (сохраняется overflow-фикс сессии 18). */
+#panel-timer,
+#panel-settings {
+  width: 100%;
+  margin-top: 0;
+  margin-bottom: auto;
+}
+/* Таймер-панель во всю ширину — чтобы sticky-полоса (индикатор+режимы) была широкой,
+   индикатор у левого края (сессия 21). Внутреннее тело центрируется до 500px. */
+#panel-timer  { max-width: none; }
+#panel-settings { max-width: 500px; }
+
+#panel-settings { display: none; }
+#panel-settings.active { display: block; }

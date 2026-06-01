@@ -1,0 +1,250 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 30, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+.modal-overlay.hidden { display: none; }
+
+.modal-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  width: 340px;
+  max-height: 90vh;       /* высокая модалка (имя+priority+target+заметки) → прокрутка */
+  overflow-y: auto;
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: var(--text-primary);
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-input:focus { border-color: var(--accent-mint); }
+.form-input.input-error { border-color: var(--accent-coral); }
+.form-input.input-error:focus { border-color: var(--accent-coral); }
+
+.form-input[type="number"] {
+  width: 140px;
+}
+
+/* Скрыть стрелки spinner у number input (Chrome/Edge/Firefox) */
+.form-input[type="number"]::-webkit-outer-spin-button,
+.form-input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.form-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Target inputный больше по ширине для удобства */
+.form-input-target {
+  width: 100% !important;
+  max-width: 100%;
+}
+
+/* ── Textarea-поля в модалке (имя задачи, заметки) ── */
+textarea.form-input {
+  line-height: 1.5;
+  resize: none;
+  display: block;
+}
+/* Имя задачи: многострочное, вмещает ~35-40 слов; авто-рост до max, дальше прокрутка */
+.form-textarea-name {
+  min-height: 60px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+/* Заметки в модалке: фикс. высота с прокруткой, можно растянуть вручную */
+.form-textarea-notes {
+  min-height: 96px;
+  max-height: 220px;
+  overflow-y: auto;
+  resize: vertical;
+}
+
+/* ── Priority dropdown — тем же дизайном, что и поле Target (.form-input + chevron) ── */
+.form-select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a8499' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+  cursor: pointer;
+}
+
+.form-hint {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.form-error {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--accent-coral);
+}
+
+/* ── Color picker ── */
+.color-picker {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.color-option {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.color-option:hover { transform: scale(1.1); }
+.color-option.selected { border-color: #fff; }
+
+/* ── Modal actions ── */
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.btn-modal-cancel {
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  transition: border-color 0.15s, color 0.15s;
+}
+.btn-modal-cancel:hover { border-color: var(--text-muted); color: var(--text-primary); }
+
+.btn-modal-submit {
+  padding: 9px 18px;
+  background: var(--accent-mint);
+  color: #000;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: bold;
+  transition: background 0.15s;
+}
+.btn-modal-submit:hover { background: var(--accent-mint-hover); }
+
+/* ══ Окно Priorities (сессия 30) ══ */
+.modal-box-priorities {
+  width: 460px;
+  max-width: 92vw;
+}
+.modal-priorities-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.btn-modal-close {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 14px;
+  transition: color 0.15s, background 0.15s;
+}
+.btn-modal-close:hover { color: var(--text-primary); background: var(--bg-card); }
+
+.priorities-scroll {
+  max-height: 62vh;
+  overflow-y: auto;
+}
+.priorities-scroll::-webkit-scrollbar { width: 6px; }
+.priorities-scroll::-webkit-scrollbar-track { background: transparent; }
+.priorities-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.prio-group { margin-bottom: 16px; }
+.prio-group:last-child { margin-bottom: 0; }
+.prio-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.prio-group-count { color: var(--text-dim); }
+
+.prio-task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.prio-task:hover { border-color: var(--accent-mint); background: var(--bg-card); }
+.prio-task-info { flex: 1; overflow: hidden; }
+.prio-task-name {
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prio-task-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  font-family: var(--font-mono);
+}
+.prio-task-project { font-weight: 600; }
+.prio-empty {
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}

@@ -1,0 +1,105 @@
+/* ══ Notes panel ══ */
+
+.notes-panel {
+  margin-top: 24px;
+  padding: 14px 16px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.notes-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.notes-title {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.notes-task-name {
+  font-size: 11px;
+  color: var(--accent-mint);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: italic;
+}
+
+/* ── Body: textarea (edit) и view (просмотр) с общими размерами ── */
+.notes-body {
+  position: relative;
+}
+
+.notes-textarea,
+.notes-view {
+  width: 100%;
+  /* Больше места для заметок (сессия 19): адаптивная высота по высоте окна.
+     min 220px, ~46% высоты экрана, max 600px. Прокрутка ВНУТРИ поля. */
+  height: clamp(220px, 46vh, 600px);
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-sans);   /* заметки — Inter (сессия 16) */
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-y: auto;              /* прокрутка ВНУТРИ поля */
+}
+
+/* Режим РЕДАКТИРОВАНИЕ */
+.notes-textarea {
+  display: none;                 /* по умолчанию скрыт, показывается в .editing */
+  resize: none;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.notes-textarea::placeholder { color: var(--text-dim); }
+.notes-textarea:focus { border-color: var(--accent-mint); }
+
+/* Режим ПРОСМОТР */
+.notes-view {
+  display: block;
+  white-space: pre-wrap;         /* сохраняет переносы строк и пробелы */
+  word-break: break-word;
+  cursor: text;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.notes-view:hover { border-color: var(--text-dim); }
+
+.notes-body.editing .notes-textarea { display: block; }
+.notes-body.editing .notes-view { display: none; }
+
+.notes-view-empty {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+/* Кликабельные ссылки внутри просмотра */
+.notes-view a {
+  color: var(--accent-mint);
+  text-decoration: underline;
+  word-break: break-all;
+  transition: color 0.15s;
+}
+.notes-view a:hover { color: var(--accent-mint-hover); }
+.notes-view a:visited { opacity: 0.85; }
+
+/* Кастомный скроллбар */
+.notes-textarea::-webkit-scrollbar,
+.notes-view::-webkit-scrollbar { width: 6px; }
+.notes-textarea::-webkit-scrollbar-track,
+.notes-view::-webkit-scrollbar-track { background: transparent; }
+.notes-textarea::-webkit-scrollbar-thumb,
+.notes-view::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }

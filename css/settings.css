@@ -1,0 +1,198 @@
+/* ── Back button ── */
+.btn-back-settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--text-muted);
+  padding: 4px 0;
+  margin-bottom: 12px;
+  transition: color 0.15s;
+}
+.btn-back-settings:hover { color: var(--text-primary); }
+
+/* ── Panel nav (Settings / Reports tabs) ── */
+.panel-nav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+
+.btn-panel-tab {
+  padding: 8px 18px;
+  font-size: 13px;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.btn-panel-tab:hover:not(:disabled) { color: var(--text-primary); }
+.btn-panel-tab.active { color: var(--text-primary); border-bottom-color: var(--accent-mint); }
+.btn-panel-tab:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* ── Settings form ── */
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.settings-row:last-child { border-bottom: none; }
+
+.settings-label {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.settings-select {
+  padding: 8px 32px 8px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a8499' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  min-width: 120px;
+}
+.settings-select:focus { border-color: var(--accent-mint); }
+
+.settings-select-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-preview-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.btn-preview-sound:hover { border-color: var(--accent-mint); color: var(--accent-mint); background: rgba(0,200,150,0.08); }
+
+/* ── Sound toggle switch ── */
+.settings-toggle {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+.settings-toggle input { display: none; }
+
+.toggle-track {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  transition: background 0.2s, border-color 0.2s;
+}
+.toggle-thumb {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  top: 2px;
+  left: 2px;
+  transition: transform 0.2s, background 0.2s;
+}
+.settings-toggle input:checked + .toggle-track {
+  background: rgba(0,200,150,0.15);
+  border-color: var(--accent-mint);
+}
+.settings-toggle input:checked + .toggle-track .toggle-thumb {
+  background: var(--accent-mint);
+  transform: translateX(18px);
+}
+
+/* ── Danger zone ── */
+.settings-danger {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-clear-data {
+  width: 100%;
+  padding: 12px;
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  color: var(--accent-coral);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: bold;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-clear-data:hover { background: rgba(255,107,107,0.2); border-color: var(--accent-coral); }
+
+/* ── Save button ── */
+.btn-save-settings {
+  width: 100%;
+  padding: 13px;
+  background: var(--accent-mint);
+  color: #000;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 16px;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn-save-settings:hover { background: var(--accent-mint-hover); }
+.btn-save-settings:active { transform: scale(0.98); }
+
+/* ── Export ── */
+.settings-export {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.settings-export-title {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.export-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-export {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: bold;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  text-align: center;
+}
+.btn-export:hover { border-color: var(--accent-mint); color: var(--accent-mint); background: rgba(0,200,150,0.06); }

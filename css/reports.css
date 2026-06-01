@@ -1,0 +1,276 @@
+/* ══ Reports — drill-down из трёх уровней (сессия 31) ══ */
+
+/* Переключатель периода (на всех уровнях) */
+.reports-period-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  margin-bottom: 16px;
+  width: fit-content;
+}
+.reports-period-tab {
+  padding: 6px 13px;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-radius: 6px;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.reports-period-tab:hover { color: var(--text-primary); }
+.reports-period-tab.active { background: var(--bg-surface); color: var(--text-primary); }
+
+.reports-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  letter-spacing: 0.04em;
+}
+
+/* L1: шапка "Все проекты · период" + общий итог времени справа (сессия 32) */
+.reports-total-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.reports-total-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+.reports-total-time {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--accent-mint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.reports-empty {
+  padding: 32px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.reports-list { display: flex; flex-direction: column; }
+
+/* ── Мини-график по дням недели (период "Неделя", сессия 33) ── */
+.reports-week-chart {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  height: 150px;
+  padding: 10px 10px 8px;
+  margin-bottom: 18px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.rwc-day {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.rwc-val {
+  height: 14px;
+  line-height: 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rwc-track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.rwc-fill {
+  width: 62%;
+  max-width: 30px;
+  min-height: 0;
+  background: var(--accent-mint);
+  border-radius: 3px 3px 0 0;
+  opacity: 0.5;                 /* прошедшие дни — приглушённые */
+  transition: height 0.25s ease;
+}
+.rwc-day.is-today .rwc-fill { opacity: 1; }    /* сегодня — ярче */
+.rwc-wd {
+  margin-top: 6px;
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.rwc-day.is-today .rwc-wd { color: var(--accent-mint); font-weight: bold; }
+.rwc-day.is-today .rwc-val { color: var(--accent-mint); }
+
+/* ── Строка списка (проект на L1 / задача на L2) ── */
+.rep-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+}
+.rep-row:last-child { margin-bottom: 0; }
+.rep-clickable { cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.rep-clickable:hover { border-color: var(--accent-mint); background: var(--bg-card); }
+
+.rep-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+.rep-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.rep-row-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rep-arch {
+  flex-shrink: 0;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.rep-row-time {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.rep-chevron { flex-shrink: 0; color: var(--text-muted); font-size: 18px; line-height: 1; }
+
+/* ── L2: строка задачи (две строки: название + факт/target) ── */
+.rep-task-main { flex: 1; min-width: 0; }
+.rep-task-line { display: flex; align-items: center; gap: 6px; }
+.rep-task-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.rep-row-pct {
+  flex-shrink: 0;
+  min-width: 44px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.rep-done { color: var(--accent-mint); font-size: 12px; flex-shrink: 0; }
+.rep-row.is-done .rep-row-name { text-decoration: line-through; opacity: 0.7; }
+
+/* ── Кнопка "Назад" (L2/L3) ── */
+.reports-back {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  padding: 4px 0;
+  margin-bottom: 14px;
+  transition: color 0.15s;
+}
+.reports-back:hover { color: var(--text-primary); }
+
+/* ── L2: шапка проекта ── */
+.reports-l2-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.reports-l2-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reports-l2-time {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--accent-mint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── L3: детали задачи ── */
+.reports-l3-title { font-size: 17px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; line-height: 1.35; }
+.reports-l3-project { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+
+.reports-l3-stats {
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.rep-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.rep-stat:last-child { border-bottom: none; }
+.rep-stat-label { font-size: 13px; color: var(--text-muted); }
+.rep-stat-val {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.reports-l3-notes-label {
+  margin-top: 18px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.reports-l3-notes {
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow-y: auto;
+}

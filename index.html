@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro by Projects</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/variables.css?v=34">
+  <link rel="stylesheet" href="css/reset.css?v=34">
+  <link rel="stylesheet" href="css/layout.css?v=34">
+  <link rel="stylesheet" href="css/sidebar.css?v=34">
+  <link rel="stylesheet" href="css/timer.css?v=34">
+  <link rel="stylesheet" href="css/modals.css?v=34">
+  <link rel="stylesheet" href="css/settings.css?v=34">
+  <link rel="stylesheet" href="css/reports.css?v=34">
+  <link rel="stylesheet" href="css/notes.css?v=34">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-logo">🍅</span>
+      <span class="sidebar-title">IM Pomodoro by Projects</span>
+      <button class="btn-new-project" id="btn-new-project">+ Project</button>
+    </div>
+
+    <div class="sidebar-scroll">
+      <!-- active projects -->
+      <div class="sidebar-section-label sidebar-section-label--row">
+        <span>Projects</span>
+        <div class="section-label-actions">
+          <button class="btn-sort-prio" id="btn-sort-prio" title="Сортировать по приоритету">⇅</button>
+          <button class="btn-toggle-done" id="btn-toggle-done" title="Показать выполненные" style="display:none">✓ <span id="done-count"></span></button>
+          <button class="btn-collapse-all" id="btn-collapse-all" title="Свернуть/развернуть все">≡</button>
+        </div>
+      </div>
+      <div id="project-list"></div>
+
+      <!-- archive toggle + list -->
+      <div id="archive-section" class="archive-section">
+        <div class="archive-toggle" id="archive-toggle">
+          <span class="archive-arrow">▶</span>
+          <span>Архив проектов</span>
+          <span class="archive-count" id="archive-count"></span>
+        </div>
+        <div class="archive-list" id="archive-list"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ RESIZER ══ -->
+  <div id="sidebar-resizer"></div>
+
+  <!-- ══ MAIN ══ -->
+  <main id="main">
+    <div class="main-content">
+
+      <!-- Timer panel -->
+      <section id="panel-timer">
+        <!-- STICKY верхняя полоса: индикатор отдыха + режимы — приклеены к верху правой зоны -->
+        <div class="timer-topbar" id="timer-topbar">
+          <!-- Rest-rhythm indicator: суммарная работа сквозь все задачи, не сбрасывается при смене задачи -->
+          <div class="rest-indicator" id="rest-indicator" title="Считает суммарную работу. Сбрасывается после перерыва.">
+            <span class="rest-label" id="rest-label">До перерыва:</span>
+            <span class="rest-time" id="rest-time">25:00</span>
+          </div>
+
+          <!-- Mode switcher -->
+          <div class="mode-switcher">
+            <button class="btn-mode active" data-mode="work">ACTION</button>
+            <button class="btn-mode" data-mode="shortBreak">Short</button>
+            <button class="btn-mode" data-mode="longBreak">Long</button>
+          </div>
+
+          <!-- Правая группа полосы: Priorities + ⚙ Settings, на одной линии -->
+          <div class="timer-topbar-right">
+            <button class="btn-priorities" id="btn-priorities" title="Приоритетные задачи со всех проектов">Priorities</button>
+            <button class="btn-settings" id="btn-settings" title="Settings">⚙</button>
+          </div>
+        </div>
+
+        <!-- Прокручиваемое тело: круг, Focus, кнопки, заметки уезжают вверх под полосу -->
+        <div class="timer-body">
+
+        <!-- SVG circle timer -->
+        <div class="timer-circle-wrap">
+          <svg class="timer-svg" id="timer-svg" viewBox="0 0 260 260">
+            <circle class="timer-track" cx="130" cy="130" r="118"/>
+            <circle class="timer-progress" id="timer-arc" cx="130" cy="130" r="118"/>
+          </svg>
+          <div class="timer-text-wrap">
+            <div class="timer-digits" id="timer-digits">
+              <span id="timer-mm">00</span><span class="timer-dots">:</span><span id="timer-ss">00</span>
+            </div>
+            <!-- строка target под временем (только в режиме работы): "/ 10 мин" -->
+            <div class="timer-target" id="timer-target"></div>
+          </div>
+        </div>
+
+        <!-- Focused task label -->
+        <div class="active-task-label" id="active-task-label">Click a task to focus on it →</div>
+
+        <!-- Controls: [↺]  [START/PAUSE]  [FINISH] -->
+        <div class="timer-controls">
+          <button class="btn-stop" id="btn-stop" title="Сбросить">↺</button>
+          <button class="btn-start-pause state-idle" id="btn-start-pause">START</button>
+          <button class="btn-finish" id="btn-finish" title="Завершить сессию" disabled>FINISH</button>
+        </div>
+
+        <!-- Notes panel: показывается при выбранной задаче -->
+        <section id="notes-panel" class="notes-panel" style="display:none;">
+          <div class="notes-header">
+            <span class="notes-title">Заметки</span>
+            <span class="notes-task-name" id="notes-task-name"></span>
+          </div>
+          <div class="notes-body" id="notes-body">
+            <!-- РЕДАКТИРОВАНИЕ -->
+            <textarea class="notes-textarea" id="notes-textarea"
+              placeholder="Запиши: алгоритм, ссылки, идеи..."
+              spellcheck="false"
+              autocomplete="off"></textarea>
+            <!-- ПРОСМОТР (ссылки кликабельны прямо в тексте) -->
+            <div class="notes-view" id="notes-view" title="Кликни, чтобы редактировать"></div>
+          </div>
+        </section>
+        </div><!-- /.timer-body -->
+      </section>
+
+      <!-- Settings panel -->
+      <section id="panel-settings">
+
+        <button class="btn-back-settings" id="btn-back-settings">← Back</button>
+
+        <div class="panel-nav">
+          <button class="btn-panel-tab active" id="tab-settings">⚙ Settings</button>
+          <button class="btn-panel-tab" id="tab-reports">📊 Reports</button>
+        </div>
+
+        <!-- ── Reports content (hidden by default) ── -->
+        <div id="reports-content" style="display:none"></div>
+
+        <!-- ── Settings content ── -->
+        <div id="settings-content">
+
+        <div class="settings-group" id="settings-form">
+          <div class="settings-row">
+            <span class="settings-label">Work Duration</span>
+            <select class="settings-select" id="sel-work"></select>
+          </div>
+          <div class="settings-row">
+            <span class="settings-label">Short Break</span>
+            <select class="settings-select" id="sel-short"></select>
+          </div>
+          <div class="settings-row">
+            <span class="settings-label">Long Break</span>
+            <select class="settings-select" id="sel-long"></select>
+          </div>
+          <div class="settings-row">
+            <span class="settings-label">Тест звука</span>
+            <div class="settings-select-with-icon">
+              <button class="btn-preview-sound" id="btn-preview-target" title="Звук 1: target задачи достигнут (биперы)">🔊 Target</button>
+              <button class="btn-preview-sound" id="btn-preview-rest" title="Звук 2: пора отдохнуть (тон)">🔊 Отдых</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <span class="settings-label">Sound</span>
+            <label class="settings-toggle">
+              <input type="checkbox" id="chk-sound-enabled" checked>
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-danger">
+          <button class="btn-clear-data" id="btn-clear-data">🗑 Clear All Data</button>
+        </div>
+
+        <button class="btn-save-settings" id="btn-save-settings">Save Settings</button>
+
+        <div class="settings-export">
+          <div class="settings-export-title">Export Data</div>
+          <div class="export-buttons">
+            <button class="btn-export" id="btn-export-md">Export .md</button>
+            <button class="btn-export" id="btn-export-csv">Export .csv</button>
+          </div>
+          <div class="settings-export-title" style="margin-top:14px">Backup / Restore</div>
+          <div class="export-buttons">
+            <button class="btn-export" id="btn-export-json">Backup .json</button>
+            <button class="btn-export btn-import" id="btn-import-json">↑ Import</button>
+          </div>
+          <input type="file" id="input-import-file" accept=".json" style="display:none">
+        </div>
+
+        </div><!-- /#settings-content -->
+      </section>
+
+    </div><!-- /main-content -->
+  </main>
+
+</div><!-- /app -->
+
+<!-- ══ MODAL: NEW PROJECT ══ -->
+<div id="modal-new-project" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-title">New Project</div>
+    <div class="form-group">
+      <label class="form-label" for="input-project-name">Project Name</label>
+      <input class="form-input" id="input-project-name" type="text" placeholder="e.g. Work Tasks" maxlength="40" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Color</label>
+      <div class="color-picker" id="color-picker">
+        <div class="color-option selected" data-color="#00C896" style="background:#00C896"></div>
+        <div class="color-option" data-color="#FF6B6B" style="background:#FF6B6B"></div>
+        <div class="color-option" data-color="#4A90D9" style="background:#4A90D9"></div>
+        <div class="color-option" data-color="#F5A623" style="background:#F5A623"></div>
+        <div class="color-option" data-color="#9B59B6" style="background:#9B59B6"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" id="btn-cancel-project">Cancel</button>
+      <button class="btn-modal-submit" id="btn-submit-project">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: NEW / EDIT TASK ══ -->
+<div id="modal-new-task" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-task-title">New Task</div>
+    <div class="form-group">
+      <label class="form-label" for="input-task-name">Task Name</label>
+      <textarea class="form-input form-textarea-name" id="input-task-name" rows="2" maxlength="400" placeholder="e.g. Read chapter 5" autocomplete="off"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="input-task-priority">Priority</label>
+      <select class="form-input form-select" id="input-task-priority">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="input-task-target">Target (минуты)</label>
+      <input class="form-input form-input-target" id="input-task-target" type="number" min="1" max="6000" placeholder="выбери или впиши минуты" autocomplete="off" list="target-options">
+      <datalist id="target-options">
+        <option value="10"></option>
+        <option value="20"></option>
+        <option value="30"></option>
+        <option value="40"></option>
+        <option value="50"></option>
+        <option value="60"></option>
+        <option value="75"></option>
+        <option value="90"></option>
+        <option value="100"></option>
+        <option value="120"></option>
+        <option value="150"></option>
+        <option value="180"></option>
+      </datalist>
+      <div class="form-hint">Можно выбрать из списка или вписать своё число.</div>
+      <div class="form-error" id="input-task-target-error" style="display:none;"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="input-task-notes">Заметки</label>
+      <textarea class="form-input form-textarea-notes" id="input-task-notes" rows="4" placeholder="Заметки к задаче (необязательно). Те же, что в блоке ЗАМЕТКИ на экране." spellcheck="false" autocomplete="off"></textarea>
+    </div>
+    <input type="hidden" id="input-task-project-id">
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" id="btn-cancel-task">Cancel</button>
+      <button class="btn-modal-submit" id="btn-submit-task">Add Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: PRIORITIES ══ -->
+<div id="modal-priorities" class="modal-overlay hidden">
+  <div class="modal-box modal-box-priorities">
+    <div class="modal-priorities-head">
+      <div class="modal-title" style="margin:0">Priorities</div>
+      <button class="btn-modal-close" id="btn-close-priorities" title="Закрыть">✕</button>
+    </div>
+    <div class="priorities-scroll" id="priorities-content"></div>
+  </div>
+</div>
+
+<!-- ══ JS ══ -->
+<script src="js/storage.js?v=34"></script>
+<script src="js/data.js?v=34"></script>
+<script src="js/sound.js?v=34"></script>
+<script src="js/timer.js?v=34"></script>
+<script src="js/rest.js?v=34"></script>
+<script src="js/ui-sidebar.js?v=34"></script>
+<script src="js/ui-timer.js?v=34"></script>
+<script src="js/ui-modals.js?v=34"></script>
+<script src="js/ui-settings.js?v=34"></script>
+<script src="js/ui-reports.js?v=34"></script>
+<script src="js/ui-priorities.js?v=34"></script>
+<script src="js/ui-notes.js?v=34"></script>
+<script src="js/app.js?v=34"></script>
+
+</body>
+</html>
