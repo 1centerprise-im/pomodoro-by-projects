@@ -1,7 +1,7 @@
 # Pomodoro by Projects — Context File
 
 Файл для восстановления контекста в новой сессии.
-Последнее обновление: 2026-05-30 (сессия 35)
+Последнее обновление: 2026-06-15 (сессия 36)
 
 ---
 
@@ -408,7 +408,8 @@ CSS-файлы: `reports.css` (Reports), `notes.css` (заметки задач�
 - Кнопка Settings: только иконка ⚙
 - Надпись "FOCUS TIMER" — удалена
 - Сайдбар помнит открытые проекты (`_openProjectIds` Set)
-- Кнопка **≡** над списком Projects: expand all / collapse all одним кликом
+- Кнопка **≡** перенесена в шапку сайдбара (между заголовком и "+ Project"), постоянно видима:
+  expand all / collapse all одним кликом. Из строки PROJECTS убрана (сессия 36).
 
 ### Визуальное оформление — слой 1 (сессия 16)
 
@@ -619,7 +620,8 @@ FINISH disabled когда `status = 'idle'` или `'finished'`.
 - `UISidebar.render(projects, activeTaskId)` — полный перерендер (`innerHTML`)
 - `UISidebar.updateTaskStats(projects)` — лёгкое обновление цифр, каждую секунду
 - `_openProjectIds` (Set) — запоминает раскрытые проекты между перерендерами
-- Кнопка ≡: если все открыты → collapse all, иначе → expand all
+- Кнопка ≡ (`#btn-collapse-all`, `.btn-collapse-all`): расположена в `.sidebar-header`, между
+  заголовком и "+ Project". Если все открыты → collapse all, иначе → expand all.
 
 ### Настройки — toggle звука
 
