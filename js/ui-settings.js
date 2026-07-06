@@ -5,25 +5,7 @@ const UISettings = (function () {
   let _onExportJson = null;
   let _onImportJson = null;
 
-  function _buildSelect(id, options, value) {
-    const sel = document.getElementById(id);
-    if (!sel) return;
-    sel.innerHTML = options.map(o =>
-      '<option value="' + o + '"' + (o === value ? ' selected' : '') + '>' + o + ' min</option>'
-    ).join('');
-  }
-
   function renderSettings(settings) {
-    const workOpts = [];
-    for (let i = 10; i <= 60; i += 5) workOpts.push(i);
-    _buildSelect('sel-work', workOpts, settings.workDuration);
-
-    _buildSelect('sel-short', [1, 3, 5, 7], settings.shortBreak);
-
-    const longOpts = [];
-    for (let i = 10; i <= 30; i += 5) longOpts.push(i);
-    _buildSelect('sel-long', longOpts, settings.longBreak);
-
     const chk = document.getElementById('chk-sound-enabled');
     if (chk) chk.checked = settings.soundEnabled !== false;
   }
@@ -36,9 +18,6 @@ const UISettings = (function () {
     // Save settings
     document.getElementById('btn-save-settings').addEventListener('click', function () {
       const s = {
-        workDuration: parseInt(document.getElementById('sel-work').value),
-        shortBreak:   parseInt(document.getElementById('sel-short').value),
-        longBreak:    parseInt(document.getElementById('sel-long').value),
         soundEnabled: document.getElementById('chk-sound-enabled').checked,
       };
       Sound.setEnabled(s.soundEnabled);
@@ -51,11 +30,9 @@ const UISettings = (function () {
       Sound.setEnabled(this.checked);
     });
 
-    // Тест звуков (играют всегда, независимо от переключателя Sound)
+    // Тест звука (играет всегда, независимо от переключателя Sound)
     const btnPrevTarget = document.getElementById('btn-preview-target');
     if (btnPrevTarget) btnPrevTarget.addEventListener('click', function () { Sound.previewTarget(); });
-    const btnPrevRest = document.getElementById('btn-preview-rest');
-    if (btnPrevRest) btnPrevRest.addEventListener('click', function () { Sound.previewRest(); });
 
     // Clear all data
     document.getElementById('btn-clear-data').addEventListener('click', function () {

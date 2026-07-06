@@ -4,13 +4,9 @@ const KEYS = {
   ACTIVE:   'pomo_active',
   HISTORY:  'pomo_history',
   DAILY:    'pomo_daily',   // { "YYYY-MM-DD": { taskId: seconds } }
-  REST:     'pomo_rest',    // индикатор отдыха: { remaining, firedZero } (сессия 17)
 };
 
 const DEFAULT_SETTINGS = {
-  workDuration: 25,
-  shortBreak: 5,
-  longBreak: 15,
   soundEnabled: true,
 };
 
@@ -45,6 +41,7 @@ function addHistoryEntry(entry) {
 }
 function clearAllData() {
   Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+  localStorage.removeItem('pomo_rest');   // ключ старого индикатора отдыха (снят вместе с перерывами)
 }
 
 // ── Daily fact accrual (per day, per task) ──

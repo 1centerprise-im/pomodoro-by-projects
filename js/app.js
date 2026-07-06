@@ -5,18 +5,9 @@ document.addEventListener('DOMContentLoaded', function () {
   let settings = getSettings();
   let activeTaskId = null;
   let activeProjectId = null;
-  let currentMode = 'work';
 
   // ── Init sound ────────────────────────────────────────────────────────
   Sound.setEnabled(settings.soundEnabled !== false);
-
-  // ── Init timer ─────────────────────────────────────────────────────────
-  Timer.init(settings);
-
-  // ── Init rest indicator (суммарная работа сквозь все задачи) ──
-  Rest.onChange(_renderRest);
-  Rest.onZero(function () { Sound.playRestDue(); });   // единственный сигнал "пора отдохнуть"
-  Rest.init(settings);
 
   const savedActive = getActive();
   if (savedActive && savedActive.taskId) {
@@ -24,16 +15,13 @@ document.addEventListener('DOMContentLoaded', function () {
     if (found && found.task.status === 'active') {
       activeTaskId = savedActive.taskId;
       activeProjectId = savedActive.projectId;
-      currentMode = savedActive.mode || 'work';
       Timer.load(savedActive);
-      UITimer.setTotalSeconds(_modeSeconds(currentMode));
     } else {
       clearActive();
     }
   }
 
   // ── Initial render ─────────────────────────────────────────────────────
-  UITimer.setTotalSeconds(_modeSeconds(currentMode));
   _renderCircle();
 
   if (activeTaskId) {
@@ -85,43 +73,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // ── Timer callbacks ────────────────────────────────────────────────────
   Timer.onTick(function (value, status) {
-    if (currentMode === 'work') {
-      // Накопитель: +1 сек к задаче каждый тик (work + running)
-      if (status === 'running' && activeTaskId) {
-        const before = findTask(projects, activeTaskId);
-        const prevAccrued = before ? (before.task.totalSeconds || 0) : 0;
-        const targetSec   = before ? (parseInt(before.task.targetMinutes) || 0) * 60 : 0;
+    // Накопитель: +1 сек к задаче каждый тик (running)
+    if (status === 'running' && activeTaskId) {
+      const before = findTask(projects, activeTaskId);
+      const prevAccrued = before ? (before.task.totalSeconds || 0) : 0;
+      const targetSec   = before ? (parseInt(before.task.targetMinutes) || 0) * 60 : 0;
 
-        projects = addSecondsToTask(projects, activeTaskId, 1);
-        saveProjects(projects);
-        addDailySeconds(activeTaskId, 1);   // дневной счётчик для Reports
-        Rest.tick();                         // индикатор отдыха — независим, считает суммарную работу
+      projects = addSecondsToTask(projects, activeTaskId, 1);
+      saveProjects(projects);
+      addDailySeconds(activeTaskId, 1);   // дневной счётчик для Reports
 
-        // target ЗАДАЧИ достигнут — отдельный звук, один раз при пересечении порога
-        if (targetSec > 0 && prevAccrued < targetSec && (prevAccrued + 1) >= targetSec) {
-          Sound.playTargetReached();
-        }
-        UISidebar.updateTaskStats(projects);
+      // target ЗАДАЧИ достигнут — отдельный звук, один раз при пересечении порога
+      if (targetSec > 0 && prevAccrued < targetSec && (prevAccrued + 1) >= targetSec) {
+        Sound.playTargetReached();
       }
-      _renderWorkCircle(status);             // круг = накопленное по задаче / target
-    } else {
-      // BREAK: обратный отсчёт
-      UITimer.update(value, status, currentMode, _modeSeconds(currentMode));
+      UISidebar.updateTaskStats(projects);
     }
+    _renderWorkCircle(status);             // круг = накопленное по задаче / target
 
-    saveActive(Object.assign(Timer.getState(), { mode: currentMode }));
-  });
-
-  // Перерыв (short/long) достиг 0 — останавливаемся, играем звук
-  Timer.onFinish(function (session) {
-    const found = findTask(projects, session.taskId);
-    if (found) {
-      session.projectName = found.project.name;
-      session.taskName    = found.task.name;
-    }
-    addHistoryEntry(session);
-    Sound.playBreakEnd();
-    saveActive(Object.assign(Timer.getState(), { mode: currentMode, status: 'finished' }));
+    saveActive(Timer.getState());
   });
 
   // ── Custom tooltip ────────────────────────────────────────────────────
@@ -164,30 +134,14 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   })();
 
-  // ── Mode switcher ──────────────────────────────────────────────────────
-  document.querySelectorAll('.btn-mode').forEach(btn => {
-    btn.addEventListener('click', function () {
-      if (Timer.getState().status === 'running') return;
-      const prevMode = currentMode;
-      currentMode = this.dataset.mode;
-      UITimer.setTotalSeconds(_modeSeconds(currentMode));
-      Timer.switchMode(currentMode);
-      _renderCircle();
-      // Вернулся в ACTION после перерыва → новый цикл работы, индикатор отдыха обнуляется
-      if (currentMode === 'work' && prevMode !== 'work') Rest.reset();
-      if (activeTaskId) saveActive(Object.assign(Timer.getState(), { mode: currentMode }));
-    });
-  });
-
   // ── Start/Pause button ─────────────────────────────────────────────────
   document.getElementById('btn-start-pause').addEventListener('click', function () {
     const state = Timer.getState();
     if (state.status === 'idle' || state.status === 'finished') {
-      if (!activeTaskId && currentMode === 'work') {
+      if (!activeTaskId) {
         alert('Please click a task first to focus on it.');
         return;
       }
-      UITimer.setTotalSeconds(_modeSeconds(currentMode));
       Timer.start(activeTaskId, activeProjectId);
     } else if (state.status === 'running') {
       Timer.pause();
@@ -214,7 +168,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (state.status !== 'running' && state.status !== 'paused') return;
 
     // Запишем сессию работы в историю (для экспорта). Наработанное уже в задаче (копилось непрерывно).
-    if (currentMode === 'work' && activeTaskId && state.elapsedSeconds > 0) {
+    if (activeTaskId && state.elapsedSeconds > 0) {
       const f = findTask(projects, activeTaskId);
       addHistoryEntry({
         id: 'sess_' + Date.now(),
@@ -222,22 +176,19 @@ document.addEventListener('DOMContentLoaded', function () {
         projectName: f ? f.project.name : '',
         taskId: activeTaskId,
         taskName: f ? f.task.name : '',
-        mode: 'work',
         durationSeconds: state.elapsedSeconds,
         completedAt: Date.now(),
       });
     }
 
-    // FINISH — без звука (сессия 28). Наработанное уже в задаче, история записана выше.
+    // FINISH — без звука. Наработанное уже в задаче, история записана выше.
     Timer.stop();
 
     if (activeTaskId) {
       Timer.setTask(activeTaskId, activeProjectId);
       saveActive({
         taskId: activeTaskId, projectId: activeProjectId,
-        mode: currentMode, status: 'idle',
-        remainingSeconds: _modeSeconds(currentMode),
-        elapsedSeconds: 0, sessionStartedAt: null
+        status: 'idle', elapsedSeconds: 0, sessionStartedAt: null
       });
       const found = findTask(projects, activeTaskId);
       if (found) {
@@ -440,12 +391,6 @@ document.addEventListener('DOMContentLoaded', function () {
     settings = newSettings;
     saveSettings(settings);
     Sound.setEnabled(settings.soundEnabled !== false);
-    Timer.init(settings);
-    Rest.setThreshold(settings.workDuration);   // Work Duration задаёт порог индикатора (сброс только если изменился)
-    if (Timer.getState().status === 'idle' || Timer.getState().status === 'finished') {
-      UITimer.setTotalSeconds(_modeSeconds(currentMode));
-      _renderCircle();
-    }
   });
 
   UISettings.onExportMd(function () {
@@ -494,20 +439,9 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // ── Helpers ────────────────────────────────────────────────────────────
-  function _modeSeconds(mode) {
-    if (mode === 'shortBreak') return settings.shortBreak * 60;
-    if (mode === 'longBreak')  return settings.longBreak * 60;
-    return settings.workDuration * 60;
-  }
-
-  // Рендер большого круга по текущему режиму.
+  // Рендер большого круга — накопленное по активной задаче / её target.
   function _renderCircle() {
-    const st = Timer.getState();
-    if (currentMode === 'work') {
-      _renderWorkCircle(st.status);
-    } else {
-      UITimer.update(st.remainingSeconds, st.status, currentMode, _modeSeconds(currentMode));
-    }
+    _renderWorkCircle(Timer.getState().status);
   }
 
   // Выбор задачи активной (из сайдбара ИЛИ из окна Priorities).
@@ -523,7 +457,6 @@ document.addEventListener('DOMContentLoaded', function () {
     activeProjectId = projectId;
     Timer.resetForNewTask();
     Timer.setTask(taskId, projectId);
-    UITimer.setTotalSeconds(_modeSeconds(currentMode));
     _renderCircle();   // круг показывает накопленное/target ВЫБРАННОЙ задачи
 
     const found = findTask(projects, taskId);
@@ -532,7 +465,7 @@ document.addEventListener('DOMContentLoaded', function () {
       UINotes.setTask(found.task);
     }
 
-    saveActive({ taskId: taskId, projectId: projectId, mode: currentMode, status: 'idle', remainingSeconds: _modeSeconds(currentMode), elapsedSeconds: 0, sessionStartedAt: null });
+    saveActive({ taskId: taskId, projectId: projectId, status: 'idle', elapsedSeconds: 0, sessionStartedAt: null });
     UISidebar.render(projects, activeTaskId);
   }
 
@@ -547,7 +480,7 @@ document.addEventListener('DOMContentLoaded', function () {
     _renderCircle();
   }
 
-  // WORK: круг = накопленное по активной задаче (task.totalSeconds) / её target.
+  // Круг = накопленное по активной задаче (task.totalSeconds) / её target.
   function _renderWorkCircle(status) {
     let accrued = 0, targetSec = 0;
     if (activeTaskId) {
@@ -557,31 +490,7 @@ document.addEventListener('DOMContentLoaded', function () {
         targetSec = (parseInt(found.task.targetMinutes) || 0) * 60;
       }
     }
-    UITimer.renderWork(accrued, targetSec, status || Timer.getState().status, 'work');
-  }
-
-  // MM:SS из секунд (>=0)
-  function _fmtMMSS(total) {
-    const s = Math.max(0, Math.floor(total));
-    const m = Math.floor(s / 60);
-    return String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-  }
-
-  // Рендер индикатора отдыха. remaining>0 → "До перерыва: MM:SS"; иначе → "Пора отдохнуть".
-  function _renderRest(remaining, fired) {
-    const wrapEl  = document.getElementById('rest-indicator');
-    const labelEl = document.getElementById('rest-label');
-    const timeEl  = document.getElementById('rest-time');
-    if (!wrapEl) return;
-    if (remaining > 0) {
-      wrapEl.classList.remove('rest-due');
-      if (labelEl) labelEl.textContent = 'До перерыва:';
-      if (timeEl) { timeEl.style.display = ''; timeEl.textContent = _fmtMMSS(remaining); }
-    } else {
-      wrapEl.classList.add('rest-due');
-      if (labelEl) labelEl.textContent = 'Пора отдохнуть';
-      if (timeEl) timeEl.style.display = 'none';
-    }
+    UITimer.renderWork(accrued, targetSec, status || Timer.getState().status);
   }
 
   function _today() {

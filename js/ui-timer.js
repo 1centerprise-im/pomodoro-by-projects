@@ -1,14 +1,12 @@
 const UITimer = (function () {
   const CIRCUMFERENCE = 2 * Math.PI * 118; // r=118
 
-  let _totalSeconds = 0;
-
   function pad(n) { return String(n).padStart(2, '0'); }
 
-  // ── WORK: большой круг = накопленное по задаче / target, растёт вверх (сессия 23) ──
+  // Большой круг = накопленное по задаче / target, растёт вверх.
   // accruedSeconds = task.totalSeconds; targetSeconds = task.targetMinutes*60.
   // Дуга = min(1, accrued/target). overtime (accrued > target) → дуга полная, БЕЗ смены цвета.
-  function renderWork(accruedSeconds, targetSeconds, status, mode) {
+  function renderWork(accruedSeconds, targetSeconds, status) {
     const acc = Math.max(0, accruedSeconds || 0);
     const mm = Math.floor(acc / 60);   // может быть > 59 (секундомер)
     const ss = acc % 60;
@@ -39,7 +37,7 @@ const UITimer = (function () {
       arc.style.stroke = isOvertime ? 'var(--accent-coral)' : 'var(--accent-mint)';
     }
 
-    _updateControls(status, mode || 'work');
+    _updateControls(status);
   }
 
   // Цвет цифр в центре круга: красный при overtime, иначе дефолтный.
@@ -51,43 +49,8 @@ const UITimer = (function () {
     if (dotsEl) dotsEl.style.color = overtime ? 'var(--accent-coral)' : '';
   }
 
-  // ── BREAK (shortBreak/longBreak): обратный отсчёт ──
-  function update(remainingSeconds, status, mode, totalSecondsForMode) {
-    _totalSeconds = totalSecondsForMode || _totalSeconds;
-
-    const absSecs = Math.max(0, remainingSeconds);
-    const mm = Math.floor(absSecs / 60);
-    const ss = absSecs % 60;
-
-    const mmEl = document.getElementById('timer-mm');
-    const ssEl = document.getElementById('timer-ss');
-    if (mmEl) mmEl.textContent = pad(mm);
-    if (ssEl) ssEl.textContent = pad(ss);
-
-    // в break-режиме target-строка скрыта, цвет цифр — дефолтный (не overtime)
-    const tEl = document.getElementById('timer-target');
-    if (tEl) tEl.textContent = '';
-    _setDigitsColor(false);
-
-    const arc = document.getElementById('timer-arc');
-    if (arc && _totalSeconds > 0) {
-      const ratio = Math.max(0, remainingSeconds / _totalSeconds);
-      arc.style.strokeDasharray = CIRCUMFERENCE;
-      arc.style.strokeDashoffset = CIRCUMFERENCE * (1 - ratio);
-    }
-    if (arc) {
-      arc.style.stroke = '#4A90D9';   // синий для перерыва
-    }
-
-    _updateControls(status, mode);
-  }
-
-  // mode tabs + start/pause/finish кнопки
-  function _updateControls(status, mode) {
-    document.querySelectorAll('.btn-mode').forEach(b => {
-      b.classList.toggle('active', b.dataset.mode === mode);
-    });
-
+  // start/pause/finish кнопки
+  function _updateControls(status) {
     const btn = document.getElementById('btn-start-pause');
     if (btn) {
       btn.className = 'btn-start-pause state-' + status;
@@ -118,9 +81,7 @@ const UITimer = (function () {
   }
 
   return {
-    update,
     renderWork,
     setTaskLabel,
-    setTotalSeconds(n) { _totalSeconds = n; },
   };
 })();

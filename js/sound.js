@@ -1,6 +1,6 @@
 // Два генерируемых звука через Web Audio API (сессия 27), без внешних файлов.
 // ЗВУК 1 "target достигнут": серия коротких писков beep-beep-beep, 10 с, громкость нарастает.
-// ЗВУК 2 "пора отдохнуть": мягкий протяжный низкий тон, 10 с, громкость нарастает.
+// ЗВУК 2 "задача выполнена": мягкий протяжный низкий тон, 10 с, громкость нарастает.
 // Звуки НЕ накладываются: новый сигнал глушит предыдущий (_stopActive).
 const Sound = (function () {
   let _enabled = true;
@@ -108,11 +108,8 @@ const Sound = (function () {
     setEnabled(v)       { _enabled = !!v; },
     // Основные сигналы (учитывают переключатель Sound)
     playTargetReached() { if (_enabled) _playWith(_scheduleBeeps); },  // target задачи достигнут
-    playRestDue()       { if (_enabled) _playWith(_scheduleTone); },   // пора отдохнуть
-    playBreakEnd()      { if (_enabled) _playWith(_scheduleBeeps); },  // конец перерыва — alert
     playTaskDone()      { if (_enabled) _playWith(_scheduleTone); },   // ✓ задача выполнена
-    // Тест-кнопки (играют всегда, игнорируя переключатель)
+    // Тест-кнопка (играет всегда, игнорируя переключатель)
     previewTarget()     { _playWith(_scheduleBeeps); },
-    previewRest()       { _playWith(_scheduleTone); },
   };
 })();
